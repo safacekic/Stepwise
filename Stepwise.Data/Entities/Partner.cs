@@ -2,7 +2,7 @@ using Stepwise.Common.Entities;
 
 namespace Stepwise.Data.Entities;
 
-public class Partner : BaseEntity
+public class Partner : BaseEntity<Guid>
 {
     public Guid ApplicationId { get; set; }
 
@@ -14,5 +14,5 @@ public class Partner : BaseEntity
     public string PhoneNumber { get; set; } = null!;
 
     public bool IsDeleted { get; set; }
-    public DateTime? DeletedAt { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
 }

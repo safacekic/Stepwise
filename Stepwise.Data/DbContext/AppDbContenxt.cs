@@ -103,7 +103,7 @@ public class AppDbContext : DbContext
                   .HasForeignKey<Address>(x => x.ApplicationId)
                   .OnDelete(DeleteBehavior.Cascade);
 
-            entity.Property(x => x.Province).IsRequired();
+            entity.Property(x => x.City).IsRequired();
             entity.Property(x => x.FullAddress).IsRequired();
         });
     }

@@ -22,6 +22,8 @@
 
     <ItemGroup>
       <ProjectReference Include="..\Stepwise.Data\Stepwise.Data.csproj" />
+      <ProjectReference Include="..\Stepwise.Repositories\Stepwise.Repositories.csproj" />
+      <ProjectReference Include="..\Stepwise.Service\Stepwise.Service.csproj" />
     </ItemGroup>
 
 </Project>

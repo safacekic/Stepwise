@@ -2,7 +2,7 @@ using Stepwise.Common.Entities;
 
 namespace Stepwise.Data.Entities;
 
-public class CompanyInfo : BaseEntity
+public class CompanyInfo : BaseEntity<Guid>
 {
     public Guid ApplicationId { get; set; }
     public string IdentityNumber { get; set; } = null!;
