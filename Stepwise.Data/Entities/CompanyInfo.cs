@@ -11,4 +11,7 @@ public class CompanyInfo : BaseEntity<Guid>
     public string Iban { get; set; } = null!;
     public string Email { get; set; } = null!;
     public string? Website { get; set; }
+    
+    public CompanyApplication Application { get; set; } = null!;
+
 }

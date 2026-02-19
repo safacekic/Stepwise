@@ -14,16 +14,21 @@ public class ApplicationRepository : IApplicationRepository
         _context = context;
     }
 //EF ile Db'ye kayıt
-    public async Task<Application> AddAsync(Application application)
+    public async Task<CompanyApplication> AddAsync(CompanyApplication application)
     {
         _context.Applications.Add(application);
         await _context.SaveChangesAsync();
         return application;
     }
 
-    public async Task<Application?> GetByProcessIdAsync(Guid processId)
+    public async Task<CompanyApplication?> GetByProcessIdAsync(Guid processId)
     {
         return await _context.Applications
             .FirstOrDefaultAsync(x => x.ProcessId == processId);
+    }
+    public async Task UpdateAsync(CompanyApplication application)
+    {
+        _context.Applications.Update(application);
+        await _context.SaveChangesAsync();
     }
 }

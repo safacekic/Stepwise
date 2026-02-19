@@ -62,7 +62,7 @@ namespace Stepwise.Data.Migrations
                     b.ToTable("Addresses");
                 });
 
-            modelBuilder.Entity("Stepwise.Data.Entities.Application", b =>
+            modelBuilder.Entity("Stepwise.Data.Entities.CompanyApplication", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -207,38 +207,60 @@ namespace Stepwise.Data.Migrations
 
             modelBuilder.Entity("Stepwise.Data.Entities.Address", b =>
                 {
-                    b.HasOne("Stepwise.Data.Entities.Application", null)
-                        .WithOne()
+                    b.HasOne("Stepwise.Data.Entities.CompanyApplication", "Application")
+                        .WithOne("Address")
                         .HasForeignKey("Stepwise.Data.Entities.Address", "ApplicationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Application");
                 });
 
             modelBuilder.Entity("Stepwise.Data.Entities.CompanyInfo", b =>
                 {
-                    b.HasOne("Stepwise.Data.Entities.Application", null)
-                        .WithOne()
+                    b.HasOne("Stepwise.Data.Entities.CompanyApplication", "Application")
+                        .WithOne("CompanyInfo")
                         .HasForeignKey("Stepwise.Data.Entities.CompanyInfo", "ApplicationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Application");
                 });
 
             modelBuilder.Entity("Stepwise.Data.Entities.ContactInfo", b =>
                 {
-                    b.HasOne("Stepwise.Data.Entities.Application", null)
-                        .WithOne()
+                    b.HasOne("Stepwise.Data.Entities.CompanyApplication", "Application")
+                        .WithOne("ContactInfo")
                         .HasForeignKey("Stepwise.Data.Entities.ContactInfo", "ApplicationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Application");
                 });
 
             modelBuilder.Entity("Stepwise.Data.Entities.Partner", b =>
                 {
-                    b.HasOne("Stepwise.Data.Entities.Application", null)
-                        .WithMany()
+                    b.HasOne("Stepwise.Data.Entities.CompanyApplication", "Application")
+                        .WithMany("Partners")
                         .HasForeignKey("ApplicationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("Stepwise.Data.Entities.CompanyApplication", b =>
+                {
+                    b.Navigation("Address")
+                        .IsRequired();
+
+                    b.Navigation("CompanyInfo")
+                        .IsRequired();
+
+                    b.Navigation("ContactInfo")
+                        .IsRequired();
+
+                    b.Navigation("Partners");
                 });
 #pragma warning restore 612, 618
         }

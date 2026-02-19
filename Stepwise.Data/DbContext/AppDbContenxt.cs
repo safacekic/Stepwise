@@ -11,7 +11,7 @@ public class AppDbContext : DbContext
     }
 
     // DbSet
-    public DbSet<Application> Applications => Set<Application>();
+    public DbSet<CompanyApplication> Applications => Set<CompanyApplication>();
     public DbSet<ContactInfo> ContactInfos => Set<ContactInfo>();
     public DbSet<CompanyInfo> CompanyInfos => Set<CompanyInfo>();
     public DbSet<Partner> Partners => Set<Partner>();
@@ -30,7 +30,7 @@ public class AppDbContext : DbContext
 
     private static void ConfigureApplication(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Application>(entity =>
+        modelBuilder.Entity<CompanyApplication>(entity =>
         {
             entity.HasKey(x => x.Id);
 
@@ -39,6 +39,9 @@ public class AppDbContext : DbContext
 
             entity.Property(x => x.Status).IsRequired();
             entity.Property(x => x.CurrentStep).IsRequired();
+            
+            entity.HasMany(a => a.Partners).WithOne(p => p.Application);
+
         });
     }
 
@@ -48,8 +51,8 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(x => x.Id);
 
-            entity.HasOne<Application>()
-                  .WithOne()
+            entity.HasOne(x=>x.Application)
+                  .WithOne(a => a.ContactInfo)
                   .HasForeignKey<ContactInfo>(x => x.ApplicationId)
                   .OnDelete(DeleteBehavior.Cascade);
 
@@ -64,8 +67,8 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(x => x.Id);
 
-            entity.HasOne<Application>()
-                  .WithOne()
+            entity.HasOne(x => x.Application)
+                  .WithOne(a => a.CompanyInfo)
                   .HasForeignKey<CompanyInfo>(x => x.ApplicationId)
                   .OnDelete(DeleteBehavior.Cascade);
 
@@ -81,8 +84,8 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(x => x.Id);
 
-            entity.HasOne<Application>()
-                  .WithMany()
+            entity.HasOne(x=>x.Application)
+                  .WithMany(a => a.Partners)
                   .HasForeignKey(x => x.ApplicationId)
                   .OnDelete(DeleteBehavior.Restrict);
 
@@ -98,8 +101,8 @@ public class AppDbContext : DbContext
         {
             entity.HasKey(x => x.Id);
 
-            entity.HasOne<Application>()
-                  .WithOne()
+            entity.HasOne(x=>x.Application)
+                  .WithOne(a => a.Address)
                   .HasForeignKey<Address>(x => x.ApplicationId)
                   .OnDelete(DeleteBehavior.Cascade);
 

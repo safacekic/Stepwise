@@ -4,6 +4,8 @@ namespace Stepwise.Repositories.Interfaces;
 
 public interface IApplicationRepository
 {
-    Task<Application> AddAsync(Application application);
-    Task<Application?> GetByProcessIdAsync(Guid processId);
+    Task<CompanyApplication> AddAsync(CompanyApplication application);
+    Task<CompanyApplication?> GetByProcessIdAsync(Guid processId);
+    Task UpdateAsync(CompanyApplication application);
+
 }

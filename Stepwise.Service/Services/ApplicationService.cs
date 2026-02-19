@@ -13,11 +13,11 @@ public class ApplicationService : IApplicationService
     {
         _repository = repository;
     }
-
+    
     //Yeni bir başvuru olusturma kararı, akıs burada baslar
     public async Task<Guid> StartApplicationAsync()
     {
-        var application = new Application
+        var application = new CompanyApplication
         {
             Id = Guid.NewGuid(),
             ProcessId = Guid.NewGuid(),

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Stepwise.Application.Services;
 using Stepwise.Service.Interfaces;
-
+using Stepwise.Service.Dtos;
 namespace Stepwise.Api.Controllers;
 
 
@@ -9,10 +10,11 @@ namespace Stepwise.Api.Controllers;
 public class ApplicationsController : ControllerBase
 {
     private readonly IApplicationService _applicationService;
-
-    public ApplicationsController(IApplicationService applicationService)
+    private readonly IContactInfoService _contactInfoService;
+    public ApplicationsController(IApplicationService applicationService, IContactInfoService contactInfoService)
     {
         _applicationService = applicationService;
+        _contactInfoService = contactInfoService;
     }
 
     //Akışı başlatığım yer
@@ -22,4 +24,14 @@ public class ApplicationsController : ControllerBase
         var processId = await _applicationService.StartApplicationAsync();
         return Ok(new { processId });
     }
+    //iletişim bilgisi
+    [HttpPost("{processId}/contact")]
+    public async Task<IActionResult> SaveContactInfo(
+        Guid processId,
+        [FromBody] ContanctInfoDto dto)
+    {
+        await _contactInfoService.SaveAsync(processId, dto);
+        return Ok(new { message = "İletişim bilgileri kaydedildi" });
+    }
+
 }

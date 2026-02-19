@@ -15,4 +15,7 @@ public class Partner : BaseEntity<Guid>
 
     public bool IsDeleted { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
+    
+    public CompanyApplication Application { get; set; } = null!;
+
 }

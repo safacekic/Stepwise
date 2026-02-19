@@ -11,4 +11,7 @@ public class Address : BaseEntity<Guid>
     public string Neighborhood { get; set; } = null!;
     public string PostalCode { get; set; } = null!;
     public string FullAddress { get; set; } = null!;
+    
+    public CompanyApplication Application { get; set; } = null!;
+
 }
