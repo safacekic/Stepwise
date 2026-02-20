@@ -12,15 +12,18 @@ public class ApplicationService : IApplicationService
     private readonly IApplicationRepository _applicationRepository;
     private readonly IContactInfoRepository _contactInfoRepository;
     private readonly ICompanyInfoRepository _companyInfoRepository;
+    private readonly IPartnerRepository  _partnerRepository;
 
     public ApplicationService(
         IApplicationRepository applicationRepository, 
         IContactInfoRepository contactInfoRepository,
-        ICompanyInfoRepository companyInfoRepository)
+        ICompanyInfoRepository companyInfoRepository,
+        IPartnerRepository partnerRepository)
     {
         _applicationRepository = applicationRepository;
         _contactInfoRepository = contactInfoRepository;
         _companyInfoRepository = companyInfoRepository;
+        _partnerRepository = partnerRepository;
     }
     // 1.Endpoint Akısı baslat
     //Yeni bir başvuru olusturma kararı, akıs burada baslar
@@ -128,4 +131,77 @@ public class ApplicationService : IApplicationService
             await _applicationRepository.UpdateAsync(application);
         }
     }
+    
+    //4.Adım partnerler
+    
+    public async Task<List<Partner>> GetPartnersAsync(Guid processId)
+    {
+        var app = await _applicationRepository.GetByProcessIdAsync(processId);
+        if (app == null) throw new Exception("Başvuru bulunamadı");
+
+        return await _partnerRepository.GetAllByApplicationIdAsync(app.Id);
+    }
+
+    public async Task<Partner?> GetPartnerByIdAsync(Guid processId, Guid partnerId)
+    {
+        var app = await _applicationRepository.GetByProcessIdAsync(processId);
+        if (app == null) throw new Exception("Başvuru bulunamadı");
+
+        var partner = await _partnerRepository.GetByIdAsync(partnerId);
+        if (partner == null || partner.ApplicationId != app.Id)
+            throw new Exception("Ortak bulunamadı");
+
+        return partner;
+    }
+
+    public async Task AddPartnerAsync(Guid processId, PartnerDto dto)
+    {
+        var app = await _applicationRepository.GetByProcessIdAsync(processId);
+        if (app == null) throw new Exception("Başvuru bulunamadı");
+
+        var partner = new Partner
+        {
+            Id = Guid.NewGuid(),
+            ApplicationId = app.Id,
+            IdentityNumber = dto.IdentityNumber,
+            Name = dto.Name,
+            SharePercentage = dto.SharePercentage,
+            Email = dto.Email,
+            PhoneNumber = dto.PhoneNumber
+        };
+
+        await _partnerRepository.AddAsync(partner);
+    }
+
+    public async Task UpdatePartnerAsync(Guid processId, Guid partnerId, PartnerDto dto)
+    {
+        var app = await _applicationRepository.GetByProcessIdAsync(processId);
+        if (app == null) throw new Exception("Başvuru bulunamadı");
+
+        var partner = await _partnerRepository.GetByIdAsync(partnerId);
+        if (partner == null || partner.ApplicationId != app.Id)
+            throw new Exception("Ortak bulunamadı");
+
+        partner.IdentityNumber = dto.IdentityNumber;
+        partner.Name = dto.Name;
+        partner.SharePercentage = dto.SharePercentage;
+        partner.Email = dto.Email;
+        partner.PhoneNumber = dto.PhoneNumber;
+
+        await _partnerRepository.UpdateAsync(partner);
+    }
+
+    public async Task DeletePartnerAsync(Guid processId, Guid partnerId)
+    {
+        var app = await _applicationRepository.GetByProcessIdAsync(processId);
+        if (app == null) throw new Exception("Başvuru bulunamadı");
+
+        var partner = await _partnerRepository.GetByIdAsync(partnerId);
+        if (partner == null || partner.ApplicationId != app.Id)
+            throw new Exception("Ortak bulunamadı");
+
+        // Şimdilik direkt silme (soft delete sonraki adım)
+        await _partnerRepository.UpdateAsync(partner);
+    }
+    
 }

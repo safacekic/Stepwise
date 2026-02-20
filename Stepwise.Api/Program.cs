@@ -24,6 +24,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
 builder.Services.AddScoped<IContactInfoRepository, ContactInfoRepository>();
 builder.Services.AddScoped<ICompanyInfoRepository, CompanyInfoRepository>();
+builder.Services.AddScoped<IPartnerRepository, PartnerRepository>();
 //Services
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
 //builder.Services.AddScoped<IContactInfoService, ContactInfoService>();

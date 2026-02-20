@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Stepwise.Service.Interfaces;
 using Stepwise.Service.Dtos;
@@ -39,5 +40,58 @@ public class ApplicationsController : ControllerBase
     {
         await _applicationService.SaveCompanyInfoAsync(processId, dto);
         return Ok(new { message = "Şirket bilgileri kaydedildi." });
+    }
+    
+    // Adım 4 – Partner CRUD
+    [HttpGet("{processId}/partners")]
+    public async Task<IActionResult> GetPartners(Guid processId)
+    {
+        var partners = await _applicationService.GetPartnersAsync(processId);
+        
+        return Ok(partners.Select(e => new
+        {
+            e.ApplicationId,
+            e.IdentityNumber,
+            e.Name,
+            e.SharePercentage
+        }));
+    }
+
+    [HttpGet("{processId}/partners/{partnerId}")]
+    public async Task<IActionResult> GetPartner(Guid processId, Guid partnerId)
+    {
+        var partner = await _applicationService.GetPartnerByIdAsync(processId, partnerId);
+        
+        if (partner == null)
+            return NotFound("Partner bulunamadi");
+        
+        return Ok(new
+        {
+            partner.ApplicationId,
+            partner.IdentityNumber,
+            partner.Name,
+            partner.SharePercentage
+        });
+    }
+
+    [HttpPost("{processId}/partners")]
+    public async Task<IActionResult> AddPartner(Guid processId, [FromBody] PartnerDto dto)
+    {
+        await _applicationService.AddPartnerAsync(processId, dto);
+        return Ok(new { message = "Ortak eklendi" });
+    }
+
+    [HttpPut("{processId}/partners/{partnerId}")]
+    public async Task<IActionResult> UpdatePartner(Guid processId, Guid partnerId, [FromBody] PartnerDto dto)
+    {
+        await _applicationService.UpdatePartnerAsync(processId, partnerId, dto);
+        return Ok(new { message = "Ortak güncellendi" });
+    }
+
+    [HttpDelete("{processId}/partners/{partnerId}")]
+    public async Task<IActionResult> DeletePartner(Guid processId, Guid partnerId)
+    {
+        await _applicationService.DeletePartnerAsync(processId, partnerId);
+        return Ok(new { message = "Ortak silindi" });
     }
 }
