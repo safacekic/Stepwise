@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Stepwise.Application.Repositories;
-using Stepwise.Application.Services;
 using Stepwise.Data;
 using Stepwise.Infrastructure.Repositories;
 using Stepwise.Repositories.Interfaces;
@@ -26,7 +25,7 @@ builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
 builder.Services.AddScoped<IContactInfoRepository, ContactInfoRepository>();
 //Services
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
-builder.Services.AddScoped<IContactInfoService, ContactInfoService>();
+//builder.Services.AddScoped<IContactInfoService, ContactInfoService>();
 
 
 var app = builder.Build();
