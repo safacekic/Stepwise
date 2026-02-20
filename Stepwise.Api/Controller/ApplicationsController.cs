@@ -16,14 +16,14 @@ public class ApplicationsController : ControllerBase
         
     }
 
-    //Akışı başlatığım yer
+    //1.Akışı başlatığım yer
     [HttpPost("start")]
     public async Task<IActionResult> Start()
     {
         var processId = await _applicationService.StartApplicationAsync();
         return Ok(new { processId });
     }
-    //iletişim bilgisi
+    //2.iletişim bilgisi
     [HttpPost("{processId}/contact")]
     public async Task<IActionResult> SaveContactInfo(
         Guid processId,
@@ -33,4 +33,11 @@ public class ApplicationsController : ControllerBase
         return Ok(new { message = "İletişim bilgileri kaydedildi" });
     }
 
+    //3. Şirket Bilgileri
+    [HttpPost("{processId}/company")]
+    public async Task<IActionResult> SaveCompanyInfo(Guid processId, [FromBody] CompanyInfoDto dto)
+    {
+        await _applicationService.SaveCompanyInfoAsync(processId, dto);
+        return Ok(new { message = "Şirket bilgileri kaydedildi." });
+    }
 }

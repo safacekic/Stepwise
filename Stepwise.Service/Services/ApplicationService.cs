@@ -11,13 +11,16 @@ public class ApplicationService : IApplicationService
 {
     private readonly IApplicationRepository _applicationRepository;
     private readonly IContactInfoRepository _contactInfoRepository;
+    private readonly ICompanyInfoRepository _companyInfoRepository;
 
     public ApplicationService(
         IApplicationRepository applicationRepository, 
-        IContactInfoRepository contactInfoRepository)
+        IContactInfoRepository contactInfoRepository,
+        ICompanyInfoRepository companyInfoRepository)
     {
         _applicationRepository = applicationRepository;
         _contactInfoRepository = contactInfoRepository;
+        _companyInfoRepository = companyInfoRepository;
     }
     // 1.Endpoint Akısı baslat
     //Yeni bir başvuru olusturma kararı, akıs burada baslar
@@ -76,6 +79,52 @@ public class ApplicationService : IApplicationService
         if (application.CurrentStep < 2)
         {
             application.CurrentStep = 2;
+            await _applicationRepository.UpdateAsync(application);
+        }
+    }
+    
+    // 3.CompanyInfo 
+    public async Task SaveCompanyInfoAsync(Guid processId, CompanyInfoDto request)
+    {
+        var application = await _applicationRepository.GetByProcessIdAsync(processId);
+        if (application == null)
+            throw new Exception("Başvuru bulunamadı");
+
+        // Önceki adım kontrolü (ContactInfo step = 2)
+        if (application.CurrentStep < 2)
+            throw new Exception("Önce iletişim bilgilerini kaydetmelisiniz");
+
+        var company = await _companyInfoRepository.GetByApplicationIdAsync(application.Id);
+        if (company == null)
+        {
+            company = new CompanyInfo
+            {
+                ApplicationId = application.Id,
+                IdentityNumber = request.IdentityNumber,
+                CompanyName = request.CompanyName,
+                YearsInSector = request.YearsInSector,
+                Iban = request.Iban,
+                Email = request.Email,
+                Website = request.Website
+            };
+            await _companyInfoRepository.AddAsync(company);
+        }
+        else
+        {
+            company.IdentityNumber = request.IdentityNumber;
+            company.CompanyName = request.CompanyName;
+            company.YearsInSector = request.YearsInSector;
+            company.Iban = request.Iban;
+            company.Email = request.Email;
+            company.Website = request.Website;
+
+            await _companyInfoRepository.UpdateAsync(company);
+        }
+
+        // Step ilerlet (step = 3)
+        if (application.CurrentStep < 3)
+        {
+            application.CurrentStep = 3;
             await _applicationRepository.UpdateAsync(application);
         }
     }
