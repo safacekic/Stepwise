@@ -18,4 +18,6 @@ public interface IApplicationService
     Task CompleteApplicationAsync(Guid processId);
     //GET 1.
     Task <List<CompletedApplicationListDto>> GetCompletedApplicationsAsync();
+    //Get 2.
+    Task<ApplicationDetailDto>GetCompletedApplicationDetailsAsync(Guid processId);
 }

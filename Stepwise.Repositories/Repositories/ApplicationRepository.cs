@@ -40,4 +40,15 @@ public class ApplicationRepository : IApplicationRepository
             .Where(x=>x.Status == ApplicationStatus.Completed)
             .ToListAsync();
     }
+    // Get 2.
+    public async Task<CompanyApplication?> GetCompletedWithDetailsAsync(Guid processId)
+    {
+        return await _context.Applications
+            .Include(x => x.ContactInfo)
+            .Include(x => x.CompanyInfo)
+            .Include(x => x.Address)
+            .FirstOrDefaultAsync(x =>
+                x.ProcessId == processId &&
+                x.Status == ApplicationStatus.Completed);
+    }
 }

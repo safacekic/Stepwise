@@ -266,4 +266,38 @@ public class ApplicationService : IApplicationService
             CompletedAt = x.CompletedAt
         }).ToList();
     }
+    //Get 2.
+    public async Task<ApplicationDetailDto> GetCompletedApplicationDetailsAsync(Guid processId)
+    {
+        var application = await _applicationRepository
+            .GetCompletedWithDetailsAsync(processId);
+
+        if (application == null)
+            throw new Exception("Tamamlanmış başvuru bulunamadı");
+
+        return new ApplicationDetailDto
+        {
+            ProcessId = application.ProcessId,
+            CompletedAt = application.CompletedAt,
+
+            Contact = application.ContactInfo == null ? null : new ContactDetailDto
+            {
+                Email = application.ContactInfo.Email,
+                PhoneNumber = application.ContactInfo.PhoneNumber
+            },
+
+            Company = application.CompanyInfo == null ? null : new CompanyDetailDto
+            {
+                CompanyName = application.CompanyInfo.CompanyName,
+                Iban = application.CompanyInfo.Iban
+            },
+
+            Address = application.Address == null ? null : new AddressDetailDto
+            {
+                City = application.Address.City,
+                County = application.Address.County,
+                FullAddress = application.Address.FullAddress
+            }
+        };
+    }
 }

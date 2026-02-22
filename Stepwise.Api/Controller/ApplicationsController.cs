@@ -122,4 +122,13 @@ public class ApplicationsController : ControllerBase
         var result = await _applicationService.GetCompletedApplicationsAsync();
         return Ok(result);
     }
+    //Get 2.
+    [HttpGet("{processId}")]
+    public async Task<IActionResult> GetDetail(Guid processId)
+    {
+        var result = await _applicationService
+            .GetCompletedApplicationDetailsAsync(processId);
+
+        return Ok(result);
+    }
 }
