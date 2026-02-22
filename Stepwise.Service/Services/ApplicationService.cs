@@ -300,4 +300,25 @@ public class ApplicationService : IApplicationService
             }
         };
     }
+    public async Task<List<PartnerDto>?> GetAllActivePartnersAsync(Guid processId)
+    {
+        var application = await _applicationRepository
+            .GetByProcessIdAsync(processId);
+
+        if (application == null || application.Status != ApplicationStatus.Completed)
+            return null;
+
+        var partners = await _partnerRepository
+            .GetAllByApplicationIdAsync(application.Id);
+
+        return partners.Select(p => new PartnerDto
+        {
+            Id = p.Id,
+            IdentityNumber = p.IdentityNumber,
+            Name = p.Name,
+            SharePercentage = p.SharePercentage,
+            Email = p.Email,
+            PhoneNumber = p.PhoneNumber
+        }).ToList();
+    }
 }

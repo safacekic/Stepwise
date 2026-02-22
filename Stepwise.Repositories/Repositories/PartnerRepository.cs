@@ -17,7 +17,7 @@ public class PartnerRepository : IPartnerRepository
     public async Task<List<Partner>> GetAllByApplicationIdAsync(Guid applicationId)
     {
         return await _context.Partners
-            .Where(p => p.ApplicationId == applicationId)
+            .Where(p => p.ApplicationId == applicationId && !p.IsDeleted)
             .ToListAsync();
     }
 

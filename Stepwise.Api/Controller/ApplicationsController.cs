@@ -131,4 +131,16 @@ public class ApplicationsController : ControllerBase
 
         return Ok(result);
     }
+    //Get 3.
+    [HttpGet("{processId}/partners/all")]
+    public async Task<IActionResult> GetAllPartners(Guid processId)
+    {
+        var result = await _applicationService
+            .GetAllActivePartnersAsync(processId);
+
+        if (result == null)
+            return NotFound();
+
+        return Ok(result);
+    }
 }
