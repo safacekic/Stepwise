@@ -16,4 +16,6 @@ public interface IApplicationService
     Task AddAddressAsync (Guid processId, CreateAddressDto dto);
     //Complete için aynı repo kullandık
     Task CompleteApplicationAsync(Guid processId);
+    //GET 1.
+    Task <List<CompletedApplicationListDto>> GetCompletedApplicationsAsync();
 }

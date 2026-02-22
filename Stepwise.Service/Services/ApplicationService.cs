@@ -250,7 +250,20 @@ public class ApplicationService : IApplicationService
             throw new Exception("Başvuru henüz tamamlanamaz");
         
         application.Status = ApplicationStatus.Completed;
+        application.CompletedAt = DateTimeOffset.UtcNow;
         
         await _applicationRepository.UpdateAsync(application);
+    }
+    // GeT 1.
+    public async Task<List<CompletedApplicationListDto>> GetCompletedApplicationsAsync()
+    {
+        var applications = await _applicationRepository.GetCompletedAsync();
+
+        return applications.Select(x => new CompletedApplicationListDto
+        {
+            ProcessId = x.ProcessId,
+            CompanyName = x.CompanyInfo?.CompanyName,
+            CompletedAt = x.CompletedAt
+        }).ToList();
     }
 }

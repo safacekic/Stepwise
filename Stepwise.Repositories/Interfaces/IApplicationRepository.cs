@@ -7,5 +7,6 @@ public interface IApplicationRepository
     Task<CompanyApplication> AddAsync(CompanyApplication application);
     Task<CompanyApplication?> GetByProcessIdAsync(Guid processId);
     Task UpdateAsync(CompanyApplication application);
+    Task <List<CompanyApplication>> GetCompletedAsync();
 
 }

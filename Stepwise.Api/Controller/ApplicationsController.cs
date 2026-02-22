@@ -115,4 +115,11 @@ public class ApplicationsController : ControllerBase
 
         return Ok("Başvuru başarıyla tamamlandı.");
     }
+    // GET listeleme 1.
+    [HttpGet]
+    public async Task<IActionResult> GetCompletedApplications()
+    {
+        var result = await _applicationService.GetCompletedApplicationsAsync();
+        return Ok(result);
+    }
 }
