@@ -236,4 +236,21 @@ public class ApplicationService : IApplicationService
         await _addressRepository.AddAsync(address);
     }
     
+    //6.endpoint için Tamamlandı
+    public async Task CompleteApplicationAsync(Guid processId)
+    {
+        var application = await _applicationRepository
+            .GetByProcessIdAsync(processId);
+        if (application == null)
+            throw new Exception("Başvuru bulunamadı");
+        if (application.Status == ApplicationStatus.Completed)
+            throw new Exception("Başvuru zaten tamamlanmış");
+        //Step kontrol
+        if (application.CurrentStep < 3)
+            throw new Exception("Başvuru henüz tamamlanamaz");
+        
+        application.Status = ApplicationStatus.Completed;
+        
+        await _applicationRepository.UpdateAsync(application);
+    }
 }

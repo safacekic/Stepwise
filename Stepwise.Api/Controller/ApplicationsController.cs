@@ -107,4 +107,12 @@ public class ApplicationsController : ControllerBase
             message = "Adres başarıyla kaydedildi."
         });
     }
+    //6.Adım complete
+    [HttpPost("{processId}/complete")]
+    public async Task<IActionResult> Complete(Guid processId)
+    {
+        await _applicationService.CompleteApplicationAsync(processId);
+
+        return Ok("Başvuru başarıyla tamamlandı.");
+    }
 }
