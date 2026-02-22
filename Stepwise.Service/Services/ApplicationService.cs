@@ -13,17 +13,20 @@ public class ApplicationService : IApplicationService
     private readonly IContactInfoRepository _contactInfoRepository;
     private readonly ICompanyInfoRepository _companyInfoRepository;
     private readonly IPartnerRepository  _partnerRepository;
+    private readonly IAddressRepository _addressRepository;
 
     public ApplicationService(
         IApplicationRepository applicationRepository, 
         IContactInfoRepository contactInfoRepository,
         ICompanyInfoRepository companyInfoRepository,
-        IPartnerRepository partnerRepository)
+        IPartnerRepository partnerRepository,
+        IAddressRepository addressRepository)
     {
         _applicationRepository = applicationRepository;
         _contactInfoRepository = contactInfoRepository;
         _companyInfoRepository = companyInfoRepository;
         _partnerRepository = partnerRepository;
+        _addressRepository = addressRepository;
     }
     // 1.Endpoint Akısı baslat
     //Yeni bir başvuru olusturma kararı, akıs burada baslar
@@ -202,6 +205,35 @@ public class ApplicationService : IApplicationService
 
         // Şimdilik direkt silme (soft delete sonraki adım)
         await _partnerRepository.UpdateAsync(partner);
+    }
+    
+    // 5.Adım Adres Bilgileri
+    public async Task AddAddressAsync(Guid processId, CreateAddressDto dto)
+    {
+        var application = await _applicationRepository
+            .GetByProcessIdAsync(processId);
+
+        if (application == null)
+            throw new Exception("Application not found.");
+
+        var existingAddress = await _addressRepository
+            .GetByApplicationIdAsync(application.Id);
+
+        if (existingAddress != null)
+            throw new Exception("Address already exists.");
+
+        var address = new Address
+        {
+            Id = Guid.NewGuid(),
+            ApplicationId = application.Id,
+            City = dto.City,
+            County = dto.County,
+            Neighborhood = dto.Neighborhood,
+            PostalCode = dto.PostalCode,
+            FullAddress = dto.FullAddress
+        };
+
+        await _addressRepository.AddAsync(address);
     }
     
 }

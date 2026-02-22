@@ -94,4 +94,17 @@ public class ApplicationsController : ControllerBase
         await _applicationService.DeletePartnerAsync(processId, partnerId);
         return Ok(new { message = "Ortak silindi" });
     }
+    // 5.Adres Ekle
+    [HttpPost("{processId}/address")]
+    public async Task<IActionResult> AddAddress(
+        Guid processId,
+        [FromBody] CreateAddressDto dto)
+    {
+        await _applicationService.AddAddressAsync(processId, dto);
+
+        return Ok(new
+        {
+            message = "Adres başarıyla kaydedildi."
+        });
+    }
 }
