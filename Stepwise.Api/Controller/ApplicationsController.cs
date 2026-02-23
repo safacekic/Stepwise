@@ -91,8 +91,15 @@ public class ApplicationsController : ControllerBase
     [HttpDelete("{processId}/partners/{partnerId}")]
     public async Task<IActionResult> DeletePartner(Guid processId, Guid partnerId)
     {
-        await _applicationService.DeletePartnerAsync(processId, partnerId);
-        return Ok(new { message = "Ortak silindi" });
+        try
+        {
+            await _applicationService.SoftDeletePartnerAsync(processId, partnerId);
+            return Ok(new { message = "Ortak silindi." });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
     }
     // 5.Adres Ekle
     [HttpPost("{processId}/address")]

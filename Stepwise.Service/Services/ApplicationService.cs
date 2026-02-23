@@ -194,7 +194,7 @@ public class ApplicationService : IApplicationService
         await _partnerRepository.UpdateAsync(partner);
     }
 
-    public async Task DeletePartnerAsync(Guid processId, Guid partnerId)
+    public async Task SoftDeletePartnerAsync(Guid processId, Guid partnerId)
     {
         var app = await _applicationRepository.GetByProcessIdAsync(processId);
         if (app == null) throw new Exception("Başvuru bulunamadı");
@@ -202,8 +202,10 @@ public class ApplicationService : IApplicationService
         var partner = await _partnerRepository.GetByIdAsync(partnerId);
         if (partner == null || partner.ApplicationId != app.Id)
             throw new Exception("Ortak bulunamadı");
-
-        // Şimdilik direkt silme (soft delete sonraki adım)
+        
+        //SoftDelete
+        partner.SoftDelete();   
+        
         await _partnerRepository.UpdateAsync(partner);
     }
     
