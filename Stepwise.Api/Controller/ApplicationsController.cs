@@ -4,6 +4,7 @@ using Stepwise.Service.Interfaces;
 using Stepwise.Service.Dtos;
 using Stepwise.Service.Validators;
 using System.Linq;
+using Stepwise.Service.Exceptions;
 
 namespace Stepwise.Api.Controllers;
 
@@ -157,9 +158,19 @@ public class ApplicationsController : ControllerBase
     [HttpPost("{processId}/complete")]
     public async Task<IActionResult> Complete(Guid processId)
     {
-        await _applicationService.CompleteApplicationAsync(processId);
-
-        return Ok("Başvuru başarıyla tamamlandı.");
+        try
+        {
+            await _applicationService.CompleteApplicationAsync(processId);
+            return Ok("Başvuru başarıyla tamamlandı.");
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(new { message = ex.Message });
+        }
+        catch (BusinessException ex)
+        {
+            return Conflict(new { message = ex.Message });
+        }
     }
     // GET listeleme 1.
     [HttpGet]

@@ -3,6 +3,7 @@ using Stepwise.Common.Enums;
 using Stepwise.Data.Entities;
 using Stepwise.Repositories.Interfaces;
 using Stepwise.Service.Dtos;
+using Stepwise.Service.Exceptions;
 using Stepwise.Service.Interfaces;
 
 namespace Stepwise.Service.Services;
@@ -244,12 +245,12 @@ public class ApplicationService : IApplicationService
         var application = await _applicationRepository
             .GetByProcessIdAsync(processId);
         if (application == null)
-            throw new Exception("Başvuru bulunamadı");
+            throw new NotFoundException("Başvuru bulunamadı");
         if (application.Status == ApplicationStatus.Completed)
-            throw new Exception("Başvuru zaten tamamlanmış");
+            throw new BusinessException("Başvuru zaten tamamlanmış");
         //Step kontrol
         if (application.CurrentStep < 3)
-            throw new Exception("Başvuru henüz tamamlanamaz");
+            throw new BusinessException("Başvuru henüz tamamlanamaz");
         
         application.Status = ApplicationStatus.Completed;
         application.CompletedAt = DateTimeOffset.UtcNow;
