@@ -307,7 +307,7 @@ public class ApplicationService : IApplicationService
         var application = await _applicationRepository
             .GetByProcessIdAsync(processId);
 
-        if (application == null || application.Status != ApplicationStatus.Completed)
+        if (application == null )
             return null;
 
         var partners = await _partnerRepository

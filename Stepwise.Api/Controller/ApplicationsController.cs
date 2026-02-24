@@ -2,6 +2,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Stepwise.Service.Interfaces;
 using Stepwise.Service.Dtos;
+using Stepwise.Service.Validators;
+using System.Linq;
+
 namespace Stepwise.Api.Controllers;
 
 
@@ -77,6 +80,23 @@ public class ApplicationsController : ControllerBase
     [HttpPost("{processId}/partners")]
     public async Task<IActionResult> AddPartner(Guid processId, [FromBody] PartnerDto dto)
     {
+        // 1️⃣ Mevcut partnerları alıyoruz
+        var existingPartners = await _applicationService.GetAllActivePartnersAsync(processId);
+
+        // 2️⃣ Validator'ı constructor ile oluşturuyoruz
+        var validator = new PartnerDtoValidator(existingPartners);
+
+        // 3️⃣ Validate
+        var result = validator.Validate(dto);
+
+        if (!result.IsValid)
+        {
+            return BadRequest(new
+            {
+                errors = result.Errors.Select(e => new { field = e.PropertyName, message = e.ErrorMessage })
+            });
+        }
+
         await _applicationService.AddPartnerAsync(processId, dto);
         return Ok(new { message = "Ortak eklendi" });
     }
@@ -84,6 +104,25 @@ public class ApplicationsController : ControllerBase
     [HttpPut("{processId}/partners/{partnerId}")]
     public async Task<IActionResult> UpdatePartner(Guid processId, Guid partnerId, [FromBody] PartnerDto dto)
     {
+        // Güncellenen partner hariç diğerlerini alıyoruz
+        var existingPartners = (await _applicationService.GetAllActivePartnersAsync(processId))
+            .Where(p => p.Id != partnerId)
+            .ToList();
+
+        // Validator constructor ile oluştur
+        var validator = new PartnerDtoValidator(existingPartners);
+
+        // Validate
+        var result = validator.Validate(dto);
+
+        if (!result.IsValid)
+        {
+            return BadRequest(new
+            {
+                errors = result.Errors.Select(e => new { field = e.PropertyName, message = e.ErrorMessage })
+            });
+        }
+
         await _applicationService.UpdatePartnerAsync(processId, partnerId, dto);
         return Ok(new { message = "Ortak güncellendi" });
     }
