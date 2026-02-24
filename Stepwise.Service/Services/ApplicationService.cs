@@ -161,7 +161,10 @@ public class ApplicationService : IApplicationService
     public async Task AddPartnerAsync(Guid processId, PartnerDto dto)
     {
         var app = await _applicationRepository.GetByProcessIdAsync(processId);
-        if (app == null) throw new Exception("Başvuru bulunamadı");
+        if (app == null) throw new NotFoundException("Başvuru bulunamadı");
+        
+        if (app.Status == ApplicationStatus.Completed)
+            throw new BusinessException("Tamamlanmış başvuru değiştirilemez.");
 
         var partner = new Partner
         {
@@ -175,16 +178,31 @@ public class ApplicationService : IApplicationService
         };
 
         await _partnerRepository.AddAsync(partner);
+        await RecalculatePartnerStepAsync(app);
+
+        //Step
+        /*var partners = await _partnerRepository
+            .GetAllByApplicationIdAsync(app.Id);
+        var totalShare = partners.Sum(p=>p.SharePercentage);
+
+        if (totalShare == 100 && app.CurrentStep < 4)
+        {
+            app.CurrentStep = 4;
+            await _applicationRepository.UpdateAsync(app);
+        }*/
     }
 
     public async Task UpdatePartnerAsync(Guid processId, Guid partnerId, PartnerDto dto)
     {
         var app = await _applicationRepository.GetByProcessIdAsync(processId);
-        if (app == null) throw new Exception("Başvuru bulunamadı");
+        if (app == null) throw new NotFoundException("Başvuru bulunamadı");
+        
+        if (app.Status == ApplicationStatus.Completed)
+            throw new BusinessException("Tamamlanmış başvuru değiştirilemez.");
 
         var partner = await _partnerRepository.GetByIdAsync(partnerId);
         if (partner == null || partner.ApplicationId != app.Id)
-            throw new Exception("Ortak bulunamadı");
+            throw new NotFoundException("Ortak bulunamadı");
 
         partner.IdentityNumber = dto.IdentityNumber;
         partner.Name = dto.Name;
@@ -193,12 +211,28 @@ public class ApplicationService : IApplicationService
         partner.PhoneNumber = dto.PhoneNumber;
 
         await _partnerRepository.UpdateAsync(partner);
+        await RecalculatePartnerStepAsync(app);
+        
+        //Step
+        /*var partners = await _partnerRepository
+            .GetAllByApplicationIdAsync(app.Id);
+
+        var totalShare = partners.Sum(p => p.SharePercentage);
+
+        if (totalShare == 100 && app.CurrentStep < 4)
+        {
+            app.CurrentStep = 4;
+            await _applicationRepository.UpdateAsync(app);
+        }*/
     }
 
     public async Task SoftDeletePartnerAsync(Guid processId, Guid partnerId)
     {
         var app = await _applicationRepository.GetByProcessIdAsync(processId);
         if (app == null) throw new Exception("Başvuru bulunamadı");
+        
+        if (app.Status == ApplicationStatus.Completed)
+            throw new BusinessException("Tamamlanmış başvuru değiştirilemez.");
 
         var partner = await _partnerRepository.GetByIdAsync(partnerId);
         if (partner == null || partner.ApplicationId != app.Id)
@@ -208,6 +242,42 @@ public class ApplicationService : IApplicationService
         partner.SoftDelete();   
         
         await _partnerRepository.UpdateAsync(partner);
+        await RecalculatePartnerStepAsync(app);
+    }
+    
+    //Step düşürme için 
+    
+    private async Task RecalculatePartnerStepAsync(CompanyApplication app)
+    {
+        var partners = await _partnerRepository
+            .GetAllByApplicationIdAsync(app.Id);
+
+        var totalShare = partners.Sum(p => p.SharePercentage);
+
+        if (totalShare != 100)
+        {
+            //partner eksikse company geri dön
+            app.CurrentStep = 3;
+        }
+        else
+        {
+            // Partner tamam → Address var mı kontrol et
+            var address = await _addressRepository
+                .GetByApplicationIdAsync(app.Id);
+
+            if (address != null)
+            {
+                // Address zaten varsa step 5'e çık
+                app.CurrentStep = 5;
+            }
+            else
+            {
+                // Address yoksa step 4'te kal
+                app.CurrentStep = 4;
+            }
+        }
+
+        await _applicationRepository.UpdateAsync(app);
     }
     
     // 5.Adım Adres Bilgileri
@@ -237,6 +307,12 @@ public class ApplicationService : IApplicationService
         };
 
         await _addressRepository.AddAsync(address);
+        
+        if (application.CurrentStep < 5)
+        {
+            application.CurrentStep = 5;
+            await _applicationRepository.UpdateAsync(application);
+        }
     }
     
     //6.endpoint için Tamamlandı
@@ -248,8 +324,21 @@ public class ApplicationService : IApplicationService
             throw new NotFoundException("Başvuru bulunamadı");
         if (application.Status == ApplicationStatus.Completed)
             throw new BusinessException("Başvuru zaten tamamlanmış");
-        //Step kontrol
-        if (application.CurrentStep < 3)
+       
+        //partner step kontrol
+        var partners = await _partnerRepository
+            .GetAllByApplicationIdAsync(application.Id);
+
+        if (!partners.Any())
+            throw new BusinessException("En az bir ortak eklenmelidir.");
+
+        var totalShare = partners.Sum(p => p.SharePercentage);
+
+        if (totalShare != 100)
+            throw new BusinessException("Ortak pay toplamı 100 olmalıdır.");
+       
+        //Adres Step kontrol
+        if (application.CurrentStep < 5)
             throw new BusinessException("Başvuru henüz tamamlanamaz");
         
         application.Status = ApplicationStatus.Completed;
