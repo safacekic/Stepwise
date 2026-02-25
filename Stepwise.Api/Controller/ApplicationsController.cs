@@ -42,8 +42,29 @@ public class ApplicationsController : ControllerBase
     [HttpPost("{processId}/company")]
     public async Task<IActionResult> SaveCompanyInfo(Guid processId, [FromBody] CompanyInfoDto dto)
     {
-        await _applicationService.SaveCompanyInfoAsync(processId, dto);
-        return Ok(new { message = "Şirket bilgileri kaydedildi." });
+        try
+        {
+            await _applicationService.SaveCompanyInfoAsync(processId, dto);
+            return Ok(new { message = "Şirket bilgileri kaydedildi." });
+        }
+        catch (BusinessException ex)
+        {
+            return StatusCode(409, new
+            {
+                code = "InvalidStepOrder",
+                message = ex.Message
+
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new
+            {
+                code = "InternalServerError",
+                message = "Beklenmedik bir hata oluştu"
+
+            });
+        }
     }
     
     // Adım 4 – Partner CRUD
@@ -147,12 +168,25 @@ public class ApplicationsController : ControllerBase
         Guid processId,
         [FromBody] CreateAddressDto dto)
     {
-        await _applicationService.AddAddressAsync(processId, dto);
-
-        return Ok(new
+        try
         {
-            message = "Adres başarıyla kaydedildi."
-        });
+            await _applicationService.AddAddressAsync(processId, dto);
+            return Ok(new
+            {
+                messsage = "Adres başarıyla eklendi"
+            });
+        }
+        catch (NotFoundException ex)
+        {
+            return NotFound(new
+                { message = ex.Message });
+        }
+        catch (BusinessException ex)
+        {
+            return  Conflict(new //409 yiyen kısoım
+                { message = ex.Message }); 
+        }
+        
     }
     //6.Adım complete
     [HttpPost("{processId}/complete")]

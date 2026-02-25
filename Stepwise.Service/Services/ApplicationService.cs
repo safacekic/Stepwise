@@ -54,11 +54,11 @@ public class ApplicationService : IApplicationService
             await _applicationRepository.GetByProcessIdAsync(processId);
 
         if (application == null)
-            throw new Exception("Başvuru bulunamadı");
+            throw new NotFoundException("Başvuru bulunamadı");
 
         // NICE-TO-HAVE step kontrolü
         if (application.CurrentStep < 1)
-            throw new Exception("Önce akışı başlatmalısınız");
+            throw new BusinessException("Önce akışı başlatmalısınız");
 
         var contactInfo =
             await _contactInfoRepository.GetByApplicationIdAsync(application.Id);
@@ -95,11 +95,11 @@ public class ApplicationService : IApplicationService
     {
         var application = await _applicationRepository.GetByProcessIdAsync(processId);
         if (application == null)
-            throw new Exception("Başvuru bulunamadı");
+            throw new NotFoundException("Başvuru bulunamadı");
 
         // Önceki adım kontrolü (ContactInfo step = 2)
         if (application.CurrentStep < 2)
-            throw new Exception("Önce iletişim bilgilerini kaydetmelisiniz");
+            throw new BusinessException("Önce iletişim bilgilerini kaydetmelisiniz");
 
         var company = await _companyInfoRepository.GetByApplicationIdAsync(application.Id);
         if (company == null)
@@ -282,13 +282,13 @@ public class ApplicationService : IApplicationService
             .GetByProcessIdAsync(processId);
 
         if (application == null)
-            throw new Exception("Application not found.");
+            throw new NotFoundException("Application not found.");
 
         var existingAddress = await _addressRepository
             .GetByApplicationIdAsync(application.Id);
 
         if (existingAddress != null)
-            throw new Exception("Address already exists.");
+            throw new BusinessException("Adres zaten eklenmiş.");
 
         var address = new Address
         {
@@ -360,7 +360,7 @@ public class ApplicationService : IApplicationService
             .GetCompletedWithDetailsAsync(processId);
 
         if (application == null)
-            throw new Exception("Tamamlanmış başvuru bulunamadı");
+            throw new BusinessException("Tamamlanmış başvuru bulunamadı");
 
         return new ApplicationDetailDto
         {
