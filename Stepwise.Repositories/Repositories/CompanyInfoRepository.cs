@@ -16,19 +16,19 @@ public class CompanyInfoRepository : ICompanyInfoRepository
 
     public async Task AddAsync(CompanyInfo company)
     {
-        _context.CompanyInfos.Add(company);
+        _context.CompanyInfo.Add(company);
         await _context.SaveChangesAsync();
     }
 
     public async Task UpdateAsync(CompanyInfo company)
     {
-        _context.CompanyInfos.Update(company);
+        _context.CompanyInfo.Update(company);
         await _context.SaveChangesAsync();
     }
 
     public async Task<CompanyInfo?> GetByApplicationIdAsync(Guid applicationId)
     {
-        return await _context.CompanyInfos
+        return await _context.CompanyInfo
             .FirstOrDefaultAsync(c => c.ApplicationId == applicationId);
     }
 }

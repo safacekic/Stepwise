@@ -141,9 +141,11 @@ public class ApplicationService : IApplicationService
     public async Task<List<Partner>> GetPartnersAsync(Guid processId)
     {
         var app = await _applicationRepository.GetByProcessIdAsync(processId);
-        if (app == null) throw new Exception("Başvuru bulunamadı");
+        if (app == null) throw new NotFoundException("Başvuru bulunamadı");
 
-        return await _partnerRepository.GetAllByApplicationIdAsync(app.Id);
+        return app.Partners
+            .Where(p => p.IsActive)   // Soft delete edilmişleri filtrele
+            .ToList();
     }
 
     public async Task<Partner?> GetPartnerByIdAsync(Guid processId, Guid partnerId)
@@ -176,20 +178,10 @@ public class ApplicationService : IApplicationService
             Email = dto.Email,
             PhoneNumber = dto.PhoneNumber
         };
-
         await _partnerRepository.AddAsync(partner);
-        await RecalculatePartnerStepAsync(app);
-
-        //Step
-        /*var partners = await _partnerRepository
-            .GetAllByApplicationIdAsync(app.Id);
-        var totalShare = partners.Sum(p=>p.SharePercentage);
-
-        if (totalShare == 100 && app.CurrentStep < 4)
-        {
-            app.CurrentStep = 4;
-            await _applicationRepository.UpdateAsync(app);
-        }*/
+        
+        await RecalculatePartnerStepAsync(app.ProcessId);
+        
     }
 
     public async Task UpdatePartnerAsync(Guid processId, Guid partnerId, PartnerDto dto)
@@ -211,7 +203,7 @@ public class ApplicationService : IApplicationService
         partner.PhoneNumber = dto.PhoneNumber;
 
         await _partnerRepository.UpdateAsync(partner);
-        await RecalculatePartnerStepAsync(app);
+        await RecalculatePartnerStepAsync(app.ProcessId);
         
         //Step
         /*var partners = await _partnerRepository
@@ -242,13 +234,16 @@ public class ApplicationService : IApplicationService
         partner.SoftDelete();   
         
         await _partnerRepository.UpdateAsync(partner);
-        await RecalculatePartnerStepAsync(app);
+        await RecalculatePartnerStepAsync(app.ProcessId);
     }
     
     //Step düşürme için 
     
-    private async Task RecalculatePartnerStepAsync(CompanyApplication app)
+    private async Task RecalculatePartnerStepAsync(Guid processId)
     {
+        var app = await _applicationRepository.GetByProcessIdAsync(processId);
+        if (app == null) throw new Exception("Company Application not found");
+        
         var partners = await _partnerRepository
             .GetAllByApplicationIdAsync(app.Id);
 

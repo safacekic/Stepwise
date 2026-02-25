@@ -81,13 +81,13 @@ public class ApplicationsController : ControllerBase
     [HttpPost("{processId}/partners")]
     public async Task<IActionResult> AddPartner(Guid processId, [FromBody] PartnerDto dto)
     {
-        // 1️⃣ Mevcut partnerları alıyoruz
+        // Mevcut partnerları alıyoruz
         var existingPartners = await _applicationService.GetAllActivePartnersAsync(processId);
 
-        // 2️⃣ Validator'ı constructor ile oluşturuyoruz
+        // Validator'ı constructor ile oluşturuyoruz
         var validator = new PartnerDtoValidator(existingPartners);
 
-        // 3️⃣ Validate
+        // Validate
         var result = validator.Validate(dto);
 
         if (!result.IsValid)

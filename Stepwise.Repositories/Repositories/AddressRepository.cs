@@ -15,14 +15,13 @@ public class AddressRepository : IAddressRepository
 
     public Task<Address?> GetByApplicationIdAsync(Guid applicationId)
     {
-        return  _context.Addresses
-            .AsNoTracking()
+        return  _context.Address
             .FirstOrDefaultAsync(x => x.ApplicationId == applicationId);
     }
 
     public async Task AddAsync(Address address)
     {
-        await _context.Addresses.AddAsync(address);
+        await _context.Address.AddAsync(address);
         await _context.SaveChangesAsync();
     }
 }

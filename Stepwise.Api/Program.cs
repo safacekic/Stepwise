@@ -19,7 +19,8 @@ builder.Services.AddControllers();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("PostgreSql")
-    ));
+    ).UseSnakeCaseNamingConvention()
+    );
 //Repositories
 builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
 builder.Services.AddScoped<IContactInfoRepository, ContactInfoRepository>();

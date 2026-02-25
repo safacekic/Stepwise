@@ -11,9 +11,9 @@ public class CompanyApplication : BaseEntity<Guid>
     public DateTimeOffset? CompletedAt { get; set; }
     
     // Navigation properties
-    public ContactInfo ContactInfo { get; set; }        // 1:1 ContactInfo
-    public CompanyInfo CompanyInfo { get; set; }        // 1:1 CompanyInfo
-    public Address Address { get; set; }                // 1:1 Address
+    public ContactInfo ContactInfo { get; set; } = null!;      // 1:1 ContactInfo
+    public CompanyInfo CompanyInfo { get; set; }  = null!;       // 1:1 CompanyInfo
+    public Address Address { get; set; }       = null!;         // 1:1 Address
     public ICollection<Partner> Partners { get; set; } = new List<Partner>(); // 1:N Partner
 
 }

@@ -16,25 +16,25 @@ public class PartnerRepository : IPartnerRepository
 
     public async Task<List<Partner>> GetAllByApplicationIdAsync(Guid applicationId)
     {
-        return await _context.Partners
+        return await _context.Partner
             .Where(p => p.ApplicationId == applicationId && p.IsActive)
             .ToListAsync();
     }
 
     public async Task<Partner?> GetByIdAsync(Guid partnerId)
     {
-        return await _context.Partners.FirstOrDefaultAsync(p => p.Id == partnerId);
+        return await _context.Partner.FirstOrDefaultAsync(p => p.Id == partnerId);
     }
 
     public async Task AddAsync(Partner partner)
     {
-        _context.Partners.Add(partner);
+        _context.Partner.Add(partner);
         await _context.SaveChangesAsync();
     }
 
     public async Task UpdateAsync(Partner partner)
     {
-        _context.Partners.Update(partner);
+        _context.Partner.Update(partner);
         await _context.SaveChangesAsync();
     }
 }

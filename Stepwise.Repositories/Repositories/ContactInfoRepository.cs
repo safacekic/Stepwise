@@ -16,19 +16,19 @@ public class ContactInfoRepository : IContactInfoRepository
 
     public async Task<ContactInfo?> GetByApplicationIdAsync(Guid applicationId)
     {
-        return await _context.ContactInfos
+        return await _context.ContactInfo
             .FirstOrDefaultAsync(x => x.ApplicationId == applicationId);
     }
 
     public async Task AddAsync(ContactInfo contactInfo)
     {
-        await _context.ContactInfos.AddAsync(contactInfo);
+        await _context.ContactInfo.AddAsync(contactInfo);
         await _context.SaveChangesAsync();
     }
 
     public async Task UpdateAsync(ContactInfo contactInfo)
     {
-        _context.ContactInfos.Update(contactInfo);
+        _context.ContactInfo.Update(contactInfo);
         await _context.SaveChangesAsync();
     }
 }

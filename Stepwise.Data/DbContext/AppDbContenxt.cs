@@ -1,6 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Stepwise.Common.Entities;
 using Stepwise.Data.Entities;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
+using System.Text.RegularExpressions;
 
 namespace Stepwise.Data;
 
@@ -12,11 +15,11 @@ public class AppDbContext : DbContext
     }
 
     // DbSet
-    public DbSet<CompanyApplication> Applications => Set<CompanyApplication>();
-    public DbSet<ContactInfo> ContactInfos => Set<ContactInfo>();
-    public DbSet<CompanyInfo> CompanyInfos => Set<CompanyInfo>();
-    public DbSet<Partner> Partners => Set<Partner>();
-    public DbSet<Address> Addresses => Set<Address>();
+    public DbSet<CompanyApplication> Application => Set<CompanyApplication>();
+    public DbSet<ContactInfo> ContactInfo => Set<ContactInfo>();
+    public DbSet<CompanyInfo> CompanyInfo => Set<CompanyInfo>();
+    public DbSet<Partner> Partner => Set<Partner>();
+    public DbSet<Address> Address => Set<Address>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,10 +34,18 @@ public class AppDbContext : DbContext
         ConfigureAddress(modelBuilder);
     }
 
+    private static string ToSnakeCase(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+        var startUnderscores = Regex.Match(input, @"^_+");
+        return startUnderscores + Regex.Replace(input, @"([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant();
+    }
     private static void ConfigureApplication(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<CompanyApplication>(entity =>
         {
+            entity.ToTable("application");
+            
             entity.HasKey(x => x.Id);
 
             entity.HasIndex(x => x.ProcessId)
@@ -52,6 +63,7 @@ public class AppDbContext : DbContext
     {
         modelBuilder.Entity<ContactInfo>(entity =>
         {
+            entity.ToTable("contact_info");
             entity.HasKey(x => x.Id);
 
             entity.HasOne(x=>x.Application)
@@ -68,6 +80,8 @@ public class AppDbContext : DbContext
     {
         modelBuilder.Entity<CompanyInfo>(entity =>
         {
+            entity.ToTable("company_info");
+            
             entity.HasKey(x => x.Id);
 
             entity.HasOne(x => x.Application)
@@ -85,6 +99,7 @@ public class AppDbContext : DbContext
     {
         modelBuilder.Entity<Partner>(entity =>
         {
+            entity.ToTable("partner");
             entity.HasKey(x => x.Id);
 
             entity.HasOne(x=>x.Application)
@@ -102,6 +117,7 @@ public class AppDbContext : DbContext
     {
         modelBuilder.Entity<Address>(entity =>
         {
+            entity.ToTable("address");
             entity.HasKey(x => x.Id);
 
             entity.HasOne(x=>x.Application)
