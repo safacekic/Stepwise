@@ -4,7 +4,11 @@ using Stepwise.Service.Interfaces;
 using Stepwise.Service.Dtos;
 using Stepwise.Service.Validators;
 using System.Linq;
-using Stepwise.Service.Exceptions;
+using Stepwise.Common.Exceptions;
+using FluentValidation;
+using FluentValidation.Results;
+using Stepwise.Service.Validators;
+
 
 namespace Stepwise.Api.Controllers;
 
@@ -14,11 +18,13 @@ namespace Stepwise.Api.Controllers;
 public class ApplicationsController : ControllerBase
 {
     private readonly IApplicationService _applicationService;
+    private readonly PartnerDtoValidator _partnerDtoValidator;
    
-    public ApplicationsController(IApplicationService applicationService)
+    public ApplicationsController(IApplicationService applicationService, PartnerDtoValidator partnerDtoValidator)
     {
         _applicationService = applicationService;
-        
+        _partnerDtoValidator = partnerDtoValidator;
+
     }
 
     //1.Akışı başlatığım yer
@@ -42,29 +48,9 @@ public class ApplicationsController : ControllerBase
     [HttpPost("{processId}/company")]
     public async Task<IActionResult> SaveCompanyInfo(Guid processId, [FromBody] CompanyInfoDto dto)
     {
-        try
-        {
             await _applicationService.SaveCompanyInfoAsync(processId, dto);
             return Ok(new { message = "Şirket bilgileri kaydedildi." });
-        }
-        catch (BusinessException ex)
-        {
-            return StatusCode(409, new
-            {
-                code = "InvalidStepOrder",
-                message = ex.Message
-
-            });
-        }
-        catch (Exception)
-        {
-            return StatusCode(500, new
-            {
-                code = "InternalServerError",
-                message = "Beklenmedik bir hata oluştu"
-
-            });
-        }
+        
     }
     
     // Adım 4 – Partner CRUD
@@ -95,7 +81,9 @@ public class ApplicationsController : ControllerBase
             partner.ApplicationId,
             partner.IdentityNumber,
             partner.Name,
-            partner.SharePercentage
+            partner.SharePercentage,
+            partner.Email,
+            partner.PhoneNumber
         });
     }
 
@@ -103,7 +91,7 @@ public class ApplicationsController : ControllerBase
     public async Task<IActionResult> AddPartner(Guid processId, [FromBody] PartnerDto dto)
     {
         // Mevcut partnerları alıyoruz
-        var existingPartners = await _applicationService.GetAllActivePartnersAsync(processId);
+        /*var existingPartners = await _applicationService.GetAllActivePartnersAsync(processId);
 
         // Validator'ı constructor ile oluşturuyoruz
         var validator = new PartnerDtoValidator(existingPartners);
@@ -117,8 +105,14 @@ public class ApplicationsController : ControllerBase
             {
                 errors = result.Errors.Select(e => new { field = e.PropertyName, message = e.ErrorMessage })
             });
-        }
+        }*/
+        // mevcut partnerları al
+        var existingPartners = await _applicationService.GetAllActivePartnersAsync(processId) ?? new List<PartnerDto>();
 
+        // total share validation
+        _partnerDtoValidator.ValidateTotalShare(existingPartners, dto);
+
+        
         await _applicationService.AddPartnerAsync(processId, dto);
         return Ok(new { message = "Ortak eklendi" });
     }
@@ -126,7 +120,7 @@ public class ApplicationsController : ControllerBase
     [HttpPut("{processId}/partners/{partnerId}")]
     public async Task<IActionResult> UpdatePartner(Guid processId, Guid partnerId, [FromBody] PartnerDto dto)
     {
-        // Güncellenen partner hariç diğerlerini alıyoruz
+       /* // Güncellenen partner hariç diğerlerini alıyoruz
         var existingPartners = (await _applicationService.GetAllActivePartnersAsync(processId))
             .Where(p => p.Id != partnerId)
             .ToList();
@@ -143,7 +137,13 @@ public class ApplicationsController : ControllerBase
             {
                 errors = result.Errors.Select(e => new { field = e.PropertyName, message = e.ErrorMessage })
             });
-        }
+        }*/
+       
+       var existingPartners = (await _applicationService.GetAllActivePartnersAsync(processId))
+           .Where(p => p.Id != partnerId)
+           .ToList();
+
+       _partnerDtoValidator.ValidateTotalShare(existingPartners, dto);
 
         await _applicationService.UpdatePartnerAsync(processId, partnerId, dto);
         return Ok(new { message = "Ortak güncellendi" });
@@ -152,15 +152,9 @@ public class ApplicationsController : ControllerBase
     [HttpDelete("{processId}/partners/{partnerId}")]
     public async Task<IActionResult> DeletePartner(Guid processId, Guid partnerId)
     {
-        try
-        {
             await _applicationService.SoftDeletePartnerAsync(processId, partnerId);
             return Ok(new { message = "Ortak silindi." });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
+       
     }
     // 5.Adres Ekle
     [HttpPost("{processId}/address")]
@@ -168,43 +162,21 @@ public class ApplicationsController : ControllerBase
         Guid processId,
         [FromBody] CreateAddressDto dto)
     {
-        try
-        {
+        
             await _applicationService.AddAddressAsync(processId, dto);
-            return Ok(new
-            {
-                messsage = "Adres başarıyla eklendi"
-            });
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFound(new
-                { message = ex.Message });
-        }
-        catch (BusinessException ex)
-        {
-            return  Conflict(new //409 yiyen kısoım
-                { message = ex.Message }); 
-        }
+            return Ok(new { messsage = "Adres başarıyla eklendi" });
+            
         
     }
     //6.Adım complete
     [HttpPost("{processId}/complete")]
     public async Task<IActionResult> Complete(Guid processId)
     {
-        try
-        {
+        
             await _applicationService.CompleteApplicationAsync(processId);
             return Ok("Başvuru başarıyla tamamlandı.");
-        }
-        catch (NotFoundException ex)
-        {
-            return NotFound(new { message = ex.Message });
-        }
-        catch (BusinessException ex)
-        {
-            return Conflict(new { message = ex.Message });
-        }
+            
+        
     }
     // GET listeleme 1.
     [HttpGet]

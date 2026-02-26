@@ -1,12 +1,14 @@
 using FluentValidation;
 using Stepwise.Service.Dtos;
 using System.Linq;
+using System.Collections.Generic;
+using FluentValidation.Results;
 
 namespace Stepwise.Service.Validators
 {
     public class PartnerDtoValidator : AbstractValidator<PartnerDto>
     {
-        public PartnerDtoValidator(List<PartnerDto> existingPartners)
+        public PartnerDtoValidator()
         {
             RuleFor(x => x.IdentityNumber)
                 .NotEmpty()
@@ -32,19 +34,26 @@ namespace Stepwise.Service.Validators
                 .NotEmpty()
                 .WithMessage("{PropertyName} boş olamaz.");
             
-            RuleFor(x => x)
+           /* RuleFor(x => x)
                 .Must(dto =>
                     (existingPartners?.Sum(p => p.SharePercentage) ?? 0)
                     + dto.SharePercentage <= 100)
-                .WithMessage("Tüm ortakların payı toplamı 100’ü geçemez.");
+                .WithMessage("Tüm ortakların payı toplamı 100’ü geçemez.");*/
             
         }
-        // Toplam pay kontrolü için helper metod (controller'dan liste geçilecek)
-       /* public IRuleBuilderOptions<PartnerDto, decimal> TotalShareRule(List<PartnerDto> existingPartners)
+        public void ValidateTotalShare(List<PartnerDto> existingPartners, PartnerDto dto)
         {
-            return RuleFor(x => x.SharePercentage)
-                .Must(sp => existingPartners.Sum(p => p.SharePercentage) + sp <= 100)
-                .WithMessage("Tüm ortakların payı toplamı 100’ü geçemez.");
-        }*/
+            var total = (existingPartners?.Sum(p => p.SharePercentage) ?? 0) + dto.SharePercentage;
+            if (total > 100)
+            {
+                // FluentValidation ValidationFailure kullan
+                var failures = new List<FluentValidation.Results.ValidationFailure>
+                {
+                    new ValidationFailure("SharePercentage", "Tüm ortakların payı toplamı 100’ü geçemez.")
+                };
+                throw new ValidationException(failures);
+            }
+        }
+    
     }
 }

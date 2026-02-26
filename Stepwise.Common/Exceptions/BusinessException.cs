@@ -1,4 +1,4 @@
-namespace Stepwise.Service.Exceptions;
+namespace Stepwise.Common.Exceptions;
 
 public class BusinessException : Exception
 {

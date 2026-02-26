@@ -6,6 +6,10 @@ using Stepwise.Repositories.Interfaces;
 using Stepwise.Repositories.Repositories;
 using Stepwise.Service.Interfaces;
 using Stepwise.Service.Services;
+using Stepwise.Common.Middlewares;
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using Stepwise.Service.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +25,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         builder.Configuration.GetConnectionString("PostgreSql")
     ).UseSnakeCaseNamingConvention()
     );
+
+
+
+//FluentValidation
+builder.Services.AddFluentValidationAutoValidation();
+builder.Services.AddScoped<PartnerDtoValidator>();
+
 //Repositories
 builder.Services.AddScoped<IApplicationRepository, ApplicationRepository>();
 builder.Services.AddScoped<IContactInfoRepository, ContactInfoRepository>();
@@ -34,7 +45,7 @@ builder.Services.AddScoped<IApplicationService, ApplicationService>();
 
 var app = builder.Build();
 
-
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseHttpsRedirection();
 
