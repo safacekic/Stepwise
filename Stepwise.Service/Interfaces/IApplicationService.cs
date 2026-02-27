@@ -12,7 +12,7 @@ public interface IApplicationService
     Task<Partner?> GetPartnerByIdAsync(Guid processId, Guid partnerId);
     Task AddPartnerAsync(Guid processId, PartnerDto dto);
     Task UpdatePartnerAsync(Guid processId, Guid partnerId, PartnerDto dto);
-   // Task DeletePartnerAsync(Guid processId, Guid partnerId);
+   
     Task AddAddressAsync (Guid processId, CreateAddressDto dto);
     //Complete için aynı repo kullandık
     Task CompleteApplicationAsync(Guid processId);

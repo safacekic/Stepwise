@@ -34,11 +34,6 @@ namespace Stepwise.Service.Validators
                 .NotEmpty()
                 .WithMessage("{PropertyName} boş olamaz.");
             
-           /* RuleFor(x => x)
-                .Must(dto =>
-                    (existingPartners?.Sum(p => p.SharePercentage) ?? 0)
-                    + dto.SharePercentage <= 100)
-                .WithMessage("Tüm ortakların payı toplamı 100’ü geçemez.");*/
             
         }
         public void ValidateTotalShare(List<PartnerDto> existingPartners, PartnerDto dto)
@@ -46,7 +41,7 @@ namespace Stepwise.Service.Validators
             var total = (existingPartners?.Sum(p => p.SharePercentage) ?? 0) + dto.SharePercentage;
             if (total > 100)
             {
-                // FluentValidation ValidationFailure kullan
+                
                 var failures = new List<FluentValidation.Results.ValidationFailure>
                 {
                     new ValidationFailure("SharePercentage", "Tüm ortakların payı toplamı 100’ü geçemez.")

@@ -7,5 +7,5 @@ public class CompanyInfoDto
     public int YearsInSector { get; set; }
     public string Iban { get; set; } = null!;
     public string Email { get; set; } = null!;
-    public string? Website { get; set; } //opsiyonel olacak. Gönderilmediğinde null dönsün
+    public string? Website { get; set; } 
 }
