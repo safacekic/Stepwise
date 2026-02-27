@@ -27,14 +27,14 @@ public class ApplicationsController : ControllerBase
 
     }
 
-    //1.Akışı başlatığım yer
+    //1.Akışı başlatığım yer Start
     [HttpPost("start")]
     public async Task<IActionResult> Start()
     {
         var processId = await _applicationService.StartApplicationAsync();
         return Ok(new { processId });
     }
-    //2.iletişim bilgisi
+    //2.iletişim bilgisi 
     [HttpPost("{processId}/contact")]
     public async Task<IActionResult> SaveContactInfo(
         Guid processId,
@@ -44,7 +44,7 @@ public class ApplicationsController : ControllerBase
         return Ok(new { message = "İletişim bilgileri kaydedildi" });
     }
 
-    //3. Şirket Bilgileri
+    //3.Şirket Bilgisi
     [HttpPost("{processId}/company")]
     public async Task<IActionResult> SaveCompanyInfo(Guid processId, [FromBody] CompanyInfoDto dto)
     {
@@ -90,26 +90,9 @@ public class ApplicationsController : ControllerBase
     [HttpPost("{processId}/partners")]
     public async Task<IActionResult> AddPartner(Guid processId, [FromBody] PartnerDto dto)
     {
-        // Mevcut partnerları alıyoruz
-        /*var existingPartners = await _applicationService.GetAllActivePartnersAsync(processId);
-
-        // Validator'ı constructor ile oluşturuyoruz
-        var validator = new PartnerDtoValidator(existingPartners);
-
-        // Validate
-        var result = validator.Validate(dto);
-
-        if (!result.IsValid)
-        {
-            return BadRequest(new
-            {
-                errors = result.Errors.Select(e => new { field = e.PropertyName, message = e.ErrorMessage })
-            });
-        }*/
+       
         // mevcut partnerları al
         var existingPartners = await _applicationService.GetAllActivePartnersAsync(processId) ?? new List<PartnerDto>();
-
-        // total share validation
         _partnerDtoValidator.ValidateTotalShare(existingPartners, dto);
 
         
@@ -120,24 +103,7 @@ public class ApplicationsController : ControllerBase
     [HttpPut("{processId}/partners/{partnerId}")]
     public async Task<IActionResult> UpdatePartner(Guid processId, Guid partnerId, [FromBody] PartnerDto dto)
     {
-       /* // Güncellenen partner hariç diğerlerini alıyoruz
-        var existingPartners = (await _applicationService.GetAllActivePartnersAsync(processId))
-            .Where(p => p.Id != partnerId)
-            .ToList();
-
-        // Validator constructor ile oluştur
-        var validator = new PartnerDtoValidator(existingPartners);
-
-        // Validate
-        var result = validator.Validate(dto);
-
-        if (!result.IsValid)
-        {
-            return BadRequest(new
-            {
-                errors = result.Errors.Select(e => new { field = e.PropertyName, message = e.ErrorMessage })
-            });
-        }*/
+       
        
        var existingPartners = (await _applicationService.GetAllActivePartnersAsync(processId))
            .Where(p => p.Id != partnerId)
@@ -164,7 +130,7 @@ public class ApplicationsController : ControllerBase
     {
         
             await _applicationService.AddAddressAsync(processId, dto);
-            return Ok(new { messsage = "Adres başarıyla eklendi" });
+            return Ok(new { message = "Adres başarıyla eklendi" });
             
         
     }

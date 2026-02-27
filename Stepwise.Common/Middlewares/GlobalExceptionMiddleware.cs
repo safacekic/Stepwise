@@ -29,7 +29,7 @@ namespace Stepwise.Common.Middlewares
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unhandled exception occurred");
-                await HandleExceptionAsync(context, ex); // parametreler doğru
+                await HandleExceptionAsync(context, ex); 
             }
         }
 
@@ -58,7 +58,7 @@ namespace Stepwise.Common.Middlewares
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = statusCode;
 
-            // Eğer WriteAsJsonAsync yoksa bu şekilde serialize edebilirsin
+           
             await context.Response.WriteAsync(JsonSerializer.Serialize(responseObj));
         }
     }

@@ -10,10 +10,10 @@ public class CompanyApplication : BaseEntity<Guid>
     public int CurrentStep { get; set; }
     public DateTimeOffset? CompletedAt { get; set; }
     
-    // Navigation properties
-    public ContactInfo ContactInfo { get; set; } = null!;      // 1:1 ContactInfo
-    public CompanyInfo CompanyInfo { get; set; }  = null!;       // 1:1 CompanyInfo
-    public Address Address { get; set; }       = null!;         // 1:1 Address
-    public ICollection<Partner> Partners { get; set; } = new List<Partner>(); // 1:N Partner
+    // Navigation property kullandık, ilişkiler belirlendi
+    public ContactInfo ContactInfo { get; set; } = null!;      // 1:1 
+    public CompanyInfo CompanyInfo { get; set; }  = null!;       // 1:1 
+    public Address Address { get; set; }       = null!;         // 1:1 
+    public ICollection<Partner> Partners { get; set; } = new List<Partner>(); // 1:N 
 
 }

@@ -13,9 +13,7 @@ public class Partner : BaseEntity<Guid>
     public string Email { get; set; } = null!;
     public string PhoneNumber { get; set; } = null!;
 
-   // public bool IsDeleted { get; set; }
-    //public DateTimeOffset? DeletedAt { get; set; }
-    
+   
     public CompanyApplication Application { get; set; } = null!;
 
 }

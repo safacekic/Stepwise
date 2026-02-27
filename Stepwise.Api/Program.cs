@@ -15,9 +15,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
 
-// Swagger
-//builder.Services.AddEndpointsApiExplorer();
-//builder.Services.AddSwaggerGen();
 
 // DbContext
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -40,7 +37,6 @@ builder.Services.AddScoped<IPartnerRepository, PartnerRepository>();
 builder.Services.AddScoped<IAddressRepository, AddressRepository>();
 //Services
 builder.Services.AddScoped<IApplicationService, ApplicationService>();
-//builder.Services.AddScoped<IContactInfoService, ContactInfoService>();
 
 
 var app = builder.Build();

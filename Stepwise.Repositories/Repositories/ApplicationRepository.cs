@@ -14,7 +14,7 @@ public class ApplicationRepository : IApplicationRepository
     {
         _context = context;
     }
-//EF ile Db'ye kayıt
+//EF ile Db'ye kayıt ediyom
     public async Task<CompanyApplication> AddAsync(CompanyApplication application)
     {
         _context.Application.Add(application);
@@ -24,7 +24,7 @@ public class ApplicationRepository : IApplicationRepository
 
     public async Task<CompanyApplication?> GetByProcessIdAsync(Guid processId)
     {
-        // Navigation propertyleri lazy load yerine Include ile getiriyoruz
+        // Navigation propertyleri  Include ile getiriyoruz
         return await _context.Application
             .Include(a => a.Partners)      // partnerleri direkt yüklüyoruz
             .Include(a => a.ContactInfo)   // ContactInfo varsa
