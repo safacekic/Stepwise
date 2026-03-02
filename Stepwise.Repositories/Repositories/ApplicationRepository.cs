@@ -56,4 +56,19 @@ public class ApplicationRepository : IApplicationRepository
                 x.ProcessId == processId &&
                 x.Status == ApplicationStatus.Completed);
     }
+    //paaged
+    public async Task<(List<CompanyApplication> Items, int TotalCount)> GetCompletedPagedAsync(int page, int pageSize)
+    {
+        var query = _context.Application
+            .Include(x => x.CompanyInfo)
+            .Where(x => x.Status == ApplicationStatus.Completed);
+
+        var totalCount = await query.CountAsync(); 
+        var items = await query
+            .Skip((page - 1) * pageSize) 
+            .Take(pageSize)             
+            .ToListAsync();
+
+        return (items, totalCount);
+    }
 }

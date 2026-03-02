@@ -146,9 +146,9 @@ public class ApplicationsController : ControllerBase
     }
     // GET listeleme 1.
     [HttpGet]
-    public async Task<IActionResult> GetCompletedApplications()
+    public async Task<IActionResult> GetCompletedApplications([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
-        var result = await _applicationService.GetCompletedApplicationsAsync();
+        var result = await _applicationService.GetCompletedApplicationsAsync(page, pageSize);
         return Ok(result);
     }
     //Get 2.
@@ -162,10 +162,10 @@ public class ApplicationsController : ControllerBase
     }
     //Get 3.
     [HttpGet("{processId}/partners/all")]
-    public async Task<IActionResult> GetAllPartners(Guid processId)
+    public async Task<IActionResult> GetAllPartners(Guid processId, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
         var result = await _applicationService
-            .GetAllActivePartnersAsync(processId);
+            .GetActivePartnersPagedAsync(processId, page, pageSize);
 
         if (result == null)
             return NotFound();

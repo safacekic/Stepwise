@@ -247,7 +247,6 @@ public class ApplicationService : IApplicationService
         await RecalculatePartnerStepAsync(app.ProcessId);
     }
     
-    //Step düşürme için 
     
     private async Task RecalculatePartnerStepAsync(Guid processId)
     {
@@ -261,7 +260,7 @@ public class ApplicationService : IApplicationService
 
         if (totalShare != 100)
         {
-            //partner eksikse company geri dön
+            
             app.CurrentStep = 3;
         }
         else
@@ -312,7 +311,7 @@ public class ApplicationService : IApplicationService
         }
     }
     
-    //6.endpoint için Tamamlandı
+    //6.endpoint Tamamlandı
     public async Task CompleteApplicationAsync(Guid processId)
     {
         var application = await _applicationRepository
@@ -409,5 +408,62 @@ public class ApplicationService : IApplicationService
             Email = p.Email,
             PhoneNumber = p.PhoneNumber
         }).ToList();
+    }
+    //pagedd
+    public async Task<PagedResult<CompletedApplicationListDto>> GetCompletedApplicationsAsync(int page, int pageSize)
+    {
+        var (items, totalCount) = await _applicationRepository.GetCompletedPagedAsync(page, pageSize);
+
+        var dtos = items.Select(x => new CompletedApplicationListDto
+        {
+            ProcessId = x.ProcessId,
+            CompanyName = x.CompanyInfo?.CompanyName,
+            CompletedAt = x.CompletedAt
+        }).ToList();
+
+        return new PagedResult<CompletedApplicationListDto>
+        {
+            Items = dtos,
+            TotalCount = totalCount,
+            PageNumber = page,
+            PageSize = pageSize
+        };
+    }
+    public async Task<PagedResult<PartnerDto>> GetActivePartnersPagedAsync(Guid processId, int page, int pageSize)
+    { 
+        var application = await _applicationRepository.GetByProcessIdAsync(processId);
+        if (application == null) 
+            throw new NotFoundException("Başvuru bulunamadı.\"");
+
+        var allPartners = await _partnerRepository.GetAllByApplicationIdAsync(application.Id);
+    
+        var activePartnersQuery = allPartners
+            .Where(p => p.IsActive)
+            .OrderBy(p => p.Name); 
+
+        // Toplam sayıal
+        var totalCount = activePartnersQuery.Count();
+        
+        var pagedItems = activePartnersQuery
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(p => new PartnerDto
+            {
+                Id = p.Id,
+                IdentityNumber = p.IdentityNumber,
+                Name = p.Name,
+                SharePercentage = p.SharePercentage,
+                Email = p.Email,
+                PhoneNumber = p.PhoneNumber
+            })
+            .ToList();
+
+        return new PagedResult<PartnerDto>
+        {
+            Items = pagedItems,
+            TotalCount = totalCount,
+            PageNumber = page,
+            PageSize = pageSize
+        };
     }
 }

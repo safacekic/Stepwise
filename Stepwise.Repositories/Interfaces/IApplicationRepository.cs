@@ -10,5 +10,6 @@ public interface IApplicationRepository
     Task <List<CompanyApplication>> GetCompletedAsync();
     
     Task<CompanyApplication?> GetCompletedWithDetailsAsync(Guid applicationId);
-
+    
+    Task<(List<CompanyApplication> Items, int TotalCount)> GetCompletedPagedAsync(int page, int pageSize);
 }

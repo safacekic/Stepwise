@@ -24,4 +24,9 @@ public interface IApplicationService
     Task<List<PartnerDto>?> GetAllActivePartnersAsync(Guid processId);
     //SoftDelete için
     Task SoftDeletePartnerAsync(Guid processId, Guid partnerId);
+    
+    //Paged
+    
+    Task<PagedResult<CompletedApplicationListDto>> GetCompletedApplicationsAsync(int page, int pageSize);
+    Task<PagedResult<PartnerDto>> GetActivePartnersPagedAsync(Guid processId, int page, int pageSize);
 }
